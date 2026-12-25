@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoQuery</title>
+    <link rel="icon" href="data:,">
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+    <!-- ====================================================================
+         1. Top Navigation Bar (Streamlined Institutional Header)
+         ==================================================================== -->
+    <header class="top-nav">
+        <div class="nav-brand">
+            <div class="brand-icon">
+                <i data-lucide="shield" style="width: 14px; height: 14px;"></i>
+            </div>
+            <span class="brand-name">AUTOQUERY WORKSTATION</span>
+            <div class="brand-status-pill" title="AST Zero-Trust Enforcement Active">
+                <span class="status-dot"></span>
+                <span>ACTIVE</span>
+            </div>
+        </div>
+
+        <div class="nav-right-user">
+            <!-- Maker-Checker Compliance Review Queue Button -->
+            <button class="btn-nav-queue" id="btnOpenReviewQueue" title="Maker-Checker Compliance Review Queue">
+                <i data-lucide="clipboard-check" style="width: 13px; height: 13px;"></i>
+                <span>REVIEW QUEUE</span>
+                <span class="queue-count-badge" id="queueCountBadge">0</span>
+            </button>
+
+            <!-- Secure File Vault Button -->
+            <button class="btn-nav-vault" id="btnOpenVault" title="Open Multi-File Secure Knowledge Vault">
+                <i data-lucide="folder" style="width: 13px; height: 13px;"></i>
+                <span>FILE VAULT</span>
+                <span class="vault-count-badge" id="vaultCountBadge">0</span>
+            </button>
+
+            <div class="user-badge" id="userBadge">
+                <div class="user-avatar" id="userAvatar">--</div>
+                <div class="user-details">
+                    <span class="user-name" id="userNameDisplay">Loading...</span>
+                    <span class="user-role-label" id="userRoleDisplay">—</span>
+                </div>
+            </div>
+
+            <button class="btn-icon" id="logoutBtn" title="Terminate Session / Logout">
+                <i data-lucide="log-out" style="width: 14px; height: 14px;"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- ====================================================================
+         2. Main Application Workspace
+         ==================================================================== -->
+    <main class="app-container">
+
+        <!-- ----------------------------------------------------------------
+             Left Column (20%): Investigation Registers
+             ---------------------------------------------------------------- -->
+        <aside class="sidebar-left">
+            <div class="sidebar-header">
+                <span class="sidebar-title">Investigation Registers</span>
+                <button class="btn-new-session" id="btnNewSession" title="New Investigation Register">
+                    <i data-lucide="plus" style="width: 11px; height: 11px;"></i>
+                    <span>NEW</span>
+                </button>
+            </div>
+
+            <div class="session-search-box">
+                <input type="text" class="session-search-input" id="sessionSearch" placeholder="Filter register files...">
+            </div>
+
+            <div class="session-list" id="sessionList">
+                <!-- Populated dynamically from /api/chat/sessions -->
+            </div>
+        </aside>
+
+        <!-- ----------------------------------------------------------------
+             Center Column (55%): Investigation Terminal & Workspace
+             ---------------------------------------------------------------- -->
+        <section class="timeline-center">
+            <div class="chat-history" id="chatTimeline">
+                
+                <!-- Initial Clean Workstation Ready Banner -->
+                <div class="terminal-welcome-card">
+                    <div class="welcome-header">
+                        <div class="welcome-badge">
+                            <span class="status-dot"></span>
+                            <span>COMPLIANCE WORKSTATION READY</span>
+                        </div>
+                        <span class="welcome-ref">NODE: PROD-US-EAST // ISOLATED AI ROLE</span>
+                    </div>
+                    <p class="welcome-text">
+                        Enter a structured query or compliance directive to interrogate transactions, search regulatory knowledge dossiers, or propose Maker-Checker actions.
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- Terminal Directives Bar & Direct Inputs -->
+            <div class="chat-input-wrapper">
+                <div class="quick-prompts-row">
+                    <button class="btn-pill-prompt" data-prompt="What is the beneficial ownership threshold and escalation rule for Cayman accounts in our KYC files?">
+                        [POLICY] Beneficial Ownership &amp; CIMA Thresholds
+                    </button>
+                    <button class="btn-pill-prompt" data-prompt="What are the OFAC 50-percent rule guidelines for maritime bunkering vessels?">
+                        [POLICY] OFAC 50% Rule Advisory
+                    </button>
+                    <button class="btn-pill-prompt" data-prompt="Show all active accounts in Cayman or Panama with risk score > 70">
+                        [QUERY] Offshore High-Risk Entities (Cayman / Panama)
+                    </button>
+                    <button class="btn-pill-prompt" data-prompt="Identify transactions between $9,000 and $9,999.99 for BSA structuring detection">
+                        [AUDIT] Structuring Detection ($9,000 - $9,999.99)
+                    </button>
+                    <button class="btn-pill-prompt" data-prompt="FREEZE account ACC-03P-7712 immediately due to OFAC sanctions match">
+                        [DIRECTIVE] Freeze Entity ACC-03P-7712 (Sanctions Hold)
+                    </button>
+                </div>
+
+                <div class="input-container">
+                    <input type="text" id="chatInput" class="chat-input" 
+                           placeholder="Enter compliance directive or natural query (e.g. 'Show accounts with risk score > 70 in Cayman')..." 
+                           autocomplete="off">
+                    <button class="btn-send" id="btnSend">
+                        <span>Execute Directive</span>
+                        <i data-lucide="corner-down-left" style="width: 13px; height: 13px;"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ----------------------------------------------------------------
+             Right Column (25%): Streamlined Governance & Telemetry Console
+             ---------------------------------------------------------------- -->
+        <aside class="sidebar-right">
+            
+            <!-- Section 1: 3 Essential Governance Metrics -->
+            <div class="governance-summary">
+                <div class="gov-summary-header">
+                    <span class="gov-title">
+                        <i data-lucide="shield-check" style="width: 13px; height: 13px;"></i>
+                        Governance Telemetry
+                    </span>
+                    <span class="status-indicator-badge live">
+                        <span class="status-dot"></span> ENFORCING
+                    </span>
+                </div>
+
+                <div class="telemetry-grid">
+                    <!-- Metric 1: Active Route / Intent -->
+                    <div class="telemetry-card">
+                        <span class="telemetry-card-label">Active Route</span>
+                        <div class="telemetry-card-val">
+                            <span class="route-pill" id="routerPathBadge">STANDBY</span>
+                            <span class="route-sub" id="telemetryRouteVal">STANDBY</span>
+                        </div>
+                    </div>
+
+                    <!-- Metric 2: Zero-Trust AST Gate -->
+                    <div class="telemetry-card">
+                        <span class="telemetry-card-label">AST Gate Status</span>
+                        <div class="telemetry-card-val">
+                            <span class="ast-pill compliant" id="astStatusBadge">COMPLIANT</span>
+                            <span class="route-sub">JSqlParser Gate</span>
+                        </div>
+                    </div>
+
+                    <!-- Metric 3: Action Audit & PII -->
+                    <div class="telemetry-card">
+                        <span class="telemetry-card-label">Audit / Redaction</span>
+                        <div class="telemetry-card-val">
+                            <span class="audit-pill">MDC SEALED</span>
+                            <span class="route-sub">PII Masked</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="router-explanation-text" id="routerExplanation">
+                    Autonomous router classifies operator intent to structured SQL, unstructured RAG, or state mutation.
+                </div>
+            </div>
+
+            <!-- Section 2: Tabbed Governance Inspector Widget -->
+            <div class="governance-inspector">
+                <div class="inspector-tabs">
+                    <button class="insp-tab active" data-tab="tabSql">
+                        <i data-lucide="code" style="width: 12px; height: 12px;"></i>
+                        <span>Query / AST</span>
+                    </button>
+                    <button class="insp-tab" data-tab="tabAudit">
+                        <i data-lucide="activity" style="width: 12px; height: 12px;"></i>
+                        <span>Audit Journal</span>
+                        <span class="insp-tab-badge" id="healingBadge">OPTIMAL</span>
+                    </button>
+                    <button class="insp-tab" data-tab="tabPii">
+                        <i data-lucide="eye-off" style="width: 12px; height: 12px;"></i>
+                        <span>PII Redactions</span>
+                    </button>
+                </div>
+
+                <!-- Tab Panel 1: Query & AST Details -->
+                <div class="insp-panel active" id="tabSql">
+                    <div class="insp-header-sub">
+                        <span id="inspectorTitle">Active SQL Expression</span>
+                        <button class="btn-copy-sql" id="btnCopySql" title="Copy SQL Statement">Copy</button>
+                    </div>
+                    <div class="sql-box-container">
+                        <code class="sql-code" id="activeSqlViewer">-- No active query executed in this session yet.</code>
+                    </div>
+                    <div class="ast-rules-compact">
+                        <div class="ast-rule-item"><span>Strict SELECT Enforcement</span><strong class="text-emerald">ACTIVE</strong></div>
+                        <div class="ast-rule-item"><span>Mutating DML Block (INSERT/DROP)</span><strong class="text-emerald">ENFORCED</strong></div>
+                        <div class="ast-rule-item"><span>Schema Whitelist Check</span><strong class="text-emerald">PASS</strong></div>
+                        <div class="ast-rule-item"><span>Row Cap Enforced (&lt;= 500)</span><strong class="text-emerald">PASS</strong></div>
+                    </div>
+                </div>
+
+                <!-- Tab Panel 2: Operational Repair & Event Journal -->
+                <div class="insp-panel" id="tabAudit">
+                    <div class="audit-journal-box" id="auditJournalBox">
+                        <!-- Populated dynamically with live session events -->
+                    </div>
+                </div>
+                </div>
+
+                <!-- Tab Panel 3: PII Sanitization Register -->
+                <div class="insp-panel" id="tabPii">
+                    <table class="audit-pii-table">
+                        <thead>
+                            <tr>
+                                <th>Field</th>
+                                <th>Redacted Value</th>
+                                <th style="text-align: right;">Mandate</th>
+                            </tr>
+                        </thead>
+                        <tbody id="piiTableBody">
+                            <tr class="pii-empty-row">
+                                <td colspan="3" style="text-align: center; color: var(--text-muted); padding: 14px; font-family: var(--font-mono);">
+                                    No PII redactions recorded in this session yet.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </aside>
+
+    </main>
+
+    <!-- ====================================================================
+         3. Secure File Vault Modal (Multi-File Ingestion)
+         ==================================================================== -->
+    <div class="vault-modal-overlay" id="vaultModal">
+        <div class="vault-modal-card">
+            <div class="vault-modal-header">
+                <div class="vault-modal-title">
+                    <i data-lucide="folder" style="width: 15px; height: 15px;"></i>
+                    <span>Secure Knowledge Vault // File Ingestion Register</span>
+                </div>
+                <button class="btn-icon" id="btnCloseVault" title="Close">
+                    <i data-lucide="x" style="width: 14px; height: 14px;"></i>
+                </button>
+            </div>
+
+            <div class="vault-modal-body">
+                <!-- Drop Zone (Admin Only) -->
+                <div class="vault-dropzone" id="dropzone">
+                    <input type="file" id="vaultFileInput" accept=".pdf,.csv,.txt" style="display: none;">
+                    <span class="dropzone-title">Select document or drag &amp; drop file to ingest</span>
+                    <span class="dropzone-sub">Accepted Formats: PDF (KYC/OFAC), CSV (Ledger Extracts), TXT (Max 25 MB)</span>
+                </div>
+
+                <!-- Controls (Admin Only) -->
+                <div class="vault-controls-row">
+                    <select class="vault-select" id="vaultCategory">
+                        <option value="KYC_COMPLIANCE">Category: KYC Compliance Dossiers</option>
+                        <option value="BENEFICIAL_OWNERSHIP">Category: Beneficial Ownership Register</option>
+                        <option value="OFAC_ADVISORY">Category: OFAC Sanctions Advisory</option>
+                        <option value="TRANSACTION_CSV">Category: External Transaction CSV Ledger</option>
+                        <option value="REGULATORY_CIRCULAR">Category: Regulatory Circular / FATF Guidance</option>
+                    </select>
+
+                    <select class="vault-select" id="vaultSecurityClass">
+                        <option value="RESTRICTED">Classification: RESTRICTED</option>
+                        <option value="HIGHLY_CONFIDENTIAL">Classification: HIGHLY CONFIDENTIAL</option>
+                        <option value="INTERNAL">Classification: INTERNAL</option>
+                    </select>
+                </div>
+
+                <!-- File Table -->
+                <div>
+                    <div style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; font-family: var(--font-mono); display: flex; justify-content: space-between;">
+                        <span>Indexed Knowledge Base Files</span>
+                        <span id="vaultDocCountLabel">0 Documents Active</span>
+                    </div>
+
+                    <table class="vault-files-table">
+                        <thead>
+                            <tr>
+                                <th>Filename</th>
+                                <th>Category</th>
+                                <th>Chunks</th>
+                                <th>Size</th>
+                                <th>Index Status</th>
+                                <th style="text-align: right;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vaultFileTableBody">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====================================================================
+         4. Maker-Checker Compliance Review Queue Modal
+         ==================================================================== -->
+    <div class="vault-modal-overlay" id="reviewQueueModal">
+        <div class="review-modal-card">
+            <div class="vault-modal-header">
+                <div class="vault-modal-title">
+                    <i data-lucide="shield-check" style="width: 15px; height: 15px;"></i>
+                    <span>Compliance Review Queue // Maker-Checker Dual-Control</span>
+                </div>
+                <button class="btn-icon" id="btnCloseReviewQueue" title="Close">
+                    <i data-lucide="x" style="width: 14px; height: 14px;"></i>
+                </button>
+            </div>
+
+            <!-- Tab Switcher -->
+            <div class="review-tabs">
+                <button class="review-tab active" id="tabActionApprovals">
+                    <i data-lucide="zap" style="width: 12px; height: 12px;"></i>
+                    <span>Action Approvals</span>
+                    <span class="tab-badge" id="tabActionBadge">0</span>
+                </button>
+                <button class="review-tab" id="tabUserRequests">
+                    <i data-lucide="users" style="width: 12px; height: 12px;"></i>
+                    <span>User Access Requests</span>
+                    <span class="tab-badge" id="tabUserBadge">0</span>
+                </button>
+                <button class="review-tab" id="tabDataIntake">
+                    <i data-lucide="file-up" style="width: 12px; height: 12px;"></i>
+                    <span>Data Intake Queue</span>
+                    <span class="tab-badge" id="tabIntakeBadge">0</span>
+                </button>
+                <div class="review-filter-actions">
+                    <button class="btn-review-toggle" id="btnToggleAll">
+                        <span id="toggleAllLabel">PENDING ONLY</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab Content 0: Analyst Action Approvals (Freeze / Flag / SAR) -->
+            <div class="review-tab-content active" id="contentActionApprovals">
+                <table class="review-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 110px;">Created</th>
+                            <th style="width: 160px;">Requested By</th>
+                            <th style="width: 130px;">Action</th>
+                            <th style="width: 130px;">Target</th>
+                            <th>Directive / Notes</th>
+                            <th style="width: 100px;">Status</th>
+                            <th style="width: 160px; text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="actionApprovalsTableBody">
+                        <!-- Populated dynamically via JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Tab Content 1: User Requests -->
+            <div class="review-tab-content" id="contentUserRequests">
+                <table class="review-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 110px;">Created</th>
+                            <th style="width: 130px;">Full Name</th>
+                            <th style="width: 180px;">Email</th>
+                            <th style="width: 140px;">Requested Role</th>
+                            <th>Justification &amp; Notes</th>
+                            <th style="width: 90px;">Status</th>
+                            <th style="width: 140px; text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="userRequestsTableBody">
+                        <!-- Populated dynamically via JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Tab Content 2: Data Intake Queue -->
+            <div class="review-tab-content" id="contentDataIntake">
+                <table class="review-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 110px;">Created</th>
+                            <th style="width: 150px;">Submitter</th>
+                            <th style="width: 190px;">Filename</th>
+                            <th style="width: 130px;">Category</th>
+                            <th style="width: 70px;">Size</th>
+                            <th style="width: 90px;">Status</th>
+                            <th style="width: 150px; text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataIntakeTableBody">
+                        <!-- Populated dynamically via JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="padding: 10px 16px; background: #0b0f19; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; font-family: var(--font-mono); color: var(--text-muted);">
+                <span>Enforcing FINRA 4511 &amp; SOC-2 Dual-Control Maker-Checker Approval Protocol</span>
+                <span>RESTRICTED ACCESS: ROLE_COMPLIANCE_OFFICER ONLY</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====================================================================
+         5. Citation Excerpt Verification Modal
+         ==================================================================== -->
+    <div class="citation-modal-overlay" id="citationModal">
+        <div class="citation-modal-card">
+            <div class="citation-modal-header">
+                <div class="citation-modal-title">
+                    <i data-lucide="file-text" style="width: 15px; height: 15px;"></i>
+                    <span id="citationModalDocName">Document Source Verification</span>
+                </div>
+                <button class="btn-icon" id="btnCloseCitationModal" title="Close">
+                    <i data-lucide="x" style="width: 14px; height: 14px;"></i>
+                </button>
+            </div>
+
+            <div class="citation-modal-meta">
+                <span id="citationModalRef">—</span>
+                <span id="citationModalMatch">—</span>
+                <span id="citationModalCategory">—</span>
+            </div>
+
+            <div class="citation-modal-body" id="citationModalContent">
+                
+            </div>
+
+            <div style="font-size: 10px; color: var(--text-muted); font-family: var(--font-mono); display: flex; justify-content: space-between;">
+                <span>Verified via pgvector HNSW index.</span>
+                <span>SOC-2 IMMUTABLE HASH MATCH</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/app.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+version: '3.8'
+
+services:
+  # =========================================================================
+  # PostgreSQL 16 with pgvector Extension
+  # =========================================================================
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: autoquery-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: autoquery_fintech
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_secure_dev_2026
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d autoquery_fintech"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - autoquery-net
+
+  # =========================================================================
+  # Redis 7 In-Memory Cache & Semantic Store
+  # =========================================================================
+  redis:
+    image: redis:7.2-alpine
+    container_name: autoquery-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --requirepass redis_secure_pass_2026
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "redis_secure_pass_2026", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - autoquery-net
+
+  # =========================================================================
+  # Keycloak 24.0 OAuth2 / OpenID Connect Identity Provider
+  # =========================================================================
+  keycloak:
+    image: quay.io/keycloak/keycloak:24.0.5
+    container_name: autoquery-keycloak
+    restart: unless-stopped
+    command: start-dev --http-port=8081
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin_secure_pass_2026
+      KC_HEALTH_ENABLED: "true"
+      KC_METRICS_ENABLED: "true"
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8081;echo -e 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3;cat <&3 | grep -q '200 OK'"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - autoquery-net
+
+networks:
+  autoquery-net:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local

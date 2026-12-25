@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoQuery — Institutional Financial Intelligence & Compliance</title>
+    <link rel="icon" href="data:,">
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <header class="landing-nav">
+        <div class="landing-nav-inner">
+            <div class="nav-brand">
+                <div class="brand-mark-sm">
+                    <i data-lucide="shield" style="width: 16px; height: 16px;"></i>
+                </div>
+                <span class="brand-name">AutoQuery</span>
+                <span class="brand-tag">ENTERPRISE</span>
+            </div>
+
+            <div class="nav-actions">
+                <span class="nav-status">
+                    <span class="status-dot"></span>
+                    Systems Operational
+                </span>
+                <button type="button" class="btn-nav-outline" id="btnNavRequestAccess">
+                    Request Access
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Landing Split Layout -->
+    <main class="landing-main">
+        <div class="landing-grid">
+
+            <!-- Left Column: Institutional Product Overview -->
+            <section class="hero-section">
+                <div class="hero-eyebrow">
+                    <i data-lucide="lock" style="width: 12px; height: 12px;"></i>
+                    <span>FINRA 4511 &amp; SOC-2 COMPLIANT WORKSTATION</span>
+                </div>
+
+                <h1 class="hero-title">
+                    Zero-Trust Financial Intelligence &amp; <span class="text-accent">Dual-Control</span> Governance.
+                </h1>
+
+                <p class="hero-description">
+                    Interrogate live banking ledgers with AST-verified SQL, search regulatory dossiers via vector knowledge retrieval, and enforce Maker-Checker sign-off on every state-mutating compliance action.
+                </p>
+
+                <div class="feature-list">
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i data-lucide="shield-check" style="width: 18px; height: 18px;"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h3>Zero-Trust AST SQL Gate</h3>
+                            <p>Every generated query is parsed and validated before execution—strictly blocking unauthorized DML/DDL mutations and masking PII in real time.</p>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i data-lucide="git-pull-request" style="width: 18px; height: 18px;"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h3>Maker-Checker Action Approvals</h3>
+                            <p>Analysts propose account freezes, transaction holds, and SAR filings; Compliance Officers review and execute with immutable PostgreSQL audit trails.</p>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i data-lucide="file-search" style="width: 18px; height: 18px;"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h3>Multi-File Regulatory Knowledge Vault</h3>
+                            <p>Query KYC policies, OFAC advisories, and beneficial ownership thresholds with verified chunk-level citations backed by pgvector.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="trust-strip">
+                    <span><i data-lucide="check-circle-2" style="width: 13px; height: 13px;"></i> PCI-DSS Redaction</span>
+                    <span><i data-lucide="check-circle-2" style="width: 13px; height: 13px;"></i> Role-Based Access Control</span>
+                    <span><i data-lucide="check-circle-2" style="width: 13px; height: 13px;"></i> Immutable Audit Ledger</span>
+                </div>
+            </section>
+
+            <!-- Right Column: Standard Login Card -->
+            <section class="auth-section">
+                <div class="auth-card">
+                    <div class="auth-header">
+                        <h2 class="auth-title">Sign in to your account</h2>
+                        <p class="auth-subtitle">Enter your institutional credentials to access the workstation.</p>
+                    </div>
+
+                                        <form id="loginForm" class="auth-form" novalidate>
+                        <div class="form-group">
+                            <label class="form-label">Sign in as</label>
+                            <div class="role-selector" role="radiogroup" aria-label="Select Role">
+                                <button type="button" class="role-option active" data-role="compliance" aria-pressed="true">
+                                    <i data-lucide="shield-check" style="width: 14px; height: 14px;"></i>
+                                    <span>Admin</span>
+                                </button>
+                                <button type="button" class="role-option" data-role="analyst" aria-pressed="false">
+                                    <i data-lucide="bar-chart-3" style="width: 14px; height: 14px;"></i>
+                                    <span>Analyst</span>
+                                </button>
+                            </div>
+                            <input type="hidden" id="selectedRole" value="compliance">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="email">Work Email</label>
+                            <div class="input-wrapper">
+                                <i data-lucide="mail" class="input-icon"></i>
+                                <input type="email" id="email" class="form-control-custom has-icon"
+                                       placeholder="name@institutional-bank.com"
+                                       autocomplete="username" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="label-row">
+                                <label class="form-label" for="password">Password</label>
+                            </div>
+                            <div class="input-wrapper">
+                                <i data-lucide="key-round" class="input-icon"></i>
+                                <input type="password" id="password" class="form-control-custom has-icon has-toggle"
+                                       placeholder="Enter your password"
+                                       autocomplete="current-password" required>
+                                <button type="button" class="btn-toggle-pwd" id="btnTogglePassword" title="Show or hide password" aria-label="Toggle password visibility">
+                                    <i data-lucide="eye" style="width: 15px; height: 15px;"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-options">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="rememberMe">
+                                <span>Keep me signed in</span>
+                            </label>
+                        </div>
+
+                        <div class="login-error-banner" id="loginErrorBanner" style="display: none;"></div>
+
+                        <button type="submit" class="btn-submit" id="submitBtn">
+                            <span>Sign In</span>
+                            <i data-lucide="arrow-right" style="width: 15px; height: 15px;"></i>
+                        </button>
+                    </form>
+
+                    <div class="login-auxiliary">
+                        <span>Need workstation clearance?</span>
+                        <button type="button" class="btn-link-request" id="btnOpenRequestModal">
+                            Request Access
+                        </button>
+                    </div>
+
+                    <div class="auth-footer">
+                        Authorized personnel only. All sessions and queries are logged and cryptographically audited.
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="landing-footer">
+        <div class="landing-footer-inner">
+            <span>&copy; 2026 AutoQuery Institutional Systems. All rights reserved.</span>
+            <span class="footer-meta">PROD-US-EAST // TLS 1.3 ENCRYPTED</span>
+        </div>
+    </footer>
+
+    <!-- Request Access Modal (Maker-Checker Review Queue) -->
+    <div class="modal-overlay" id="requestModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <i data-lucide="user-plus" style="width: 15px; height: 15px;"></i>
+                    <span>Request Workstation Access</span>
+                </div>
+                <button type="button" class="btn-icon" id="btnCloseRequestModal" title="Close">
+                    <i data-lucide="x" style="width: 15px; height: 15px;"></i>
+                </button>
+            </div>
+            <form id="accessRequestForm" class="modal-body">
+                <div class="form-group">
+                    <label class="form-label" for="reqFullName">Full Legal Name</label>
+                    <input type="text" id="reqFullName" class="form-control-custom" placeholder="e.g. Marcus Vance" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="reqEmail">Institutional Bank Email</label>
+                    <input type="email" id="reqEmail" class="form-control-custom" placeholder="e.g. marcus.vance@institutional-bank.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="reqRole">Requested Role</label>
+                    <select id="reqRole" class="form-control-custom" required>
+                        <option value="ROLE_ANALYST">Risk Analyst (Read-Only Intelligence &amp; Action Proposals)</option>
+                        <option value="ROLE_COMPLIANCE_OFFICER">Compliance Officer (Full Approvals &amp; Action Gateway)</option>
+                        <option value="ROLE_AUDITOR">Internal Auditor (Read-Only Audit Ledger)</option>
+                        <option value="ROLE_ADMIN_OVERSIGHT">Admin Oversight (Maker-Checker Governance)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="reqJustification">Business Justification</label>
+                    <textarea id="reqJustification" class="form-control-custom" rows="3" placeholder="Specify department, supervisory mandate, or case rationale..." required></textarea>
+                </div>
+                <div class="modal-feedback" id="reqFeedback" style="display: none;"></div>
+                <button type="submit" class="btn-submit" id="btnSubmitRequest">
+                    <i data-lucide="send" style="width: 14px; height: 14px;"></i>
+                    <span>Submit Access Request</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/login.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
